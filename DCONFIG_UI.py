@@ -11,6 +11,7 @@
 import re
 import blf
 import bpy
+from pathlib import Path
 
 
 def draw_stats(context, space_data, font_id, longest_digits, line_height, ui_scale):
@@ -29,7 +30,10 @@ def draw_stats(context, space_data, font_id, longest_digits, line_height, ui_sca
         stats["Faces"] = ["Faces", "0", "0"]
 
     if mode == 'OBJECT':
-        stats = [stats["Objects"], stats["Verts"], stats["Faces"]]
+        if "Points" in stats:
+            stats = [stats["Objects"], stats["Points"]]
+        else:
+            stats = [stats["Objects"], stats["Verts"], stats["Faces"]]
     elif mode == 'EDIT_MESH':
         stats = [stats["Objects"], stats["Verts"], stats["Edges"], stats["Faces"]]
     elif mode == 'EDIT_CURVE':
@@ -105,7 +109,7 @@ def draw_func(ignore):
         blf.size(font_id, round(font_size * ui_scale), 72)
     else:
         blf.size(font_id, round(font_size * ui_scale))
-    
+
     blf.enable(font_id, blf.SHADOW)
     if bpy.app.version < (4, 5, 0):
         blf.shadow(font_id, 5, 0.0, 0.0, 0.0, 0.9)
@@ -131,13 +135,31 @@ draw_settings = {
     "font_size": 11,
     "longest_digits": 0,
     "line_height": 0,
-    "handler": None
+    "handler": None,
+    "indicator": "",
 }
+
+
+def draw_build_indicator(self, context):
+    self.layout.label(text="", icon=draw_settings["indicator"])
 
 
 def register():
     draw_settings["handler"] = bpy.types.SpaceView3D.draw_handler_add(draw_func, (None, ), 'WINDOW', 'POST_PIXEL')
 
+    cwd = str(Path.cwd())
+    if "blender-git" in cwd:
+        import re
+        if re.compile("build-.*3").search(cwd):
+            draw_settings["indicator"] = 'COLLECTION_COLOR_05'
+        elif re.compile("build-.*2").search(cwd):
+            draw_settings["indicator"] = 'COLLECTION_COLOR_04'
+        else:
+            draw_settings["indicator"] = 'COLLECTION_COLOR_01'
+        bpy.types.TOPBAR_MT_editor_menus.append(draw_build_indicator)
+
 
 def unregister():
     bpy.types.SpaceView3D.draw_handler_remove(draw_settings["handler"], 'WINDOW')
+    if draw_settings["indicator"] != "":
+        bpy.types.TOPBAR_MT_editor_menus.remove(draw_build_indicator)
