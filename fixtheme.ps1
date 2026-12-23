@@ -52,7 +52,10 @@ $theme.bpy.Theme.image_editor.ThemeImageEditor.editmesh_active  = $color_edit_ac
 
 
 $theme.bpy.Theme.node_editor.ThemeNodeEditor.group_node     = "#426628d9"
-$theme.bpy.Theme.node_editor.ThemeNodeEditor.noodle_curving = "3"
+$nodes = $theme.SelectNodes("//*[@noodle_curving]")
+foreach ($node in $nodes) {
+    $node.noodle_curving = "3"
+}
 
 
 $theme.bpy.Theme.outliner.ThemeOutliner.selected_object = $color_object_selected
@@ -65,7 +68,7 @@ $settings.NewLineOnAttributes = $true
 $settings.Indent = $true
 $settings.NewLineChars ="`r`n"
 $settings.Encoding = New-Object System.Text.UTF8Encoding( $false )
-$out = [System.IO.Path]::Join($pwd, "DCONFIG5.xml")
+$out = [System.IO.Path]::Join($pwd, "DCONFIG54.xml")
 $w = [System.Xml.XmlWriter]::Create($out, $settings)
 $theme.Save($w)
 $w.Close()

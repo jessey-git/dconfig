@@ -42,7 +42,8 @@ def set_viewport_defaults(space_data):
     space_data.overlay.show_stats = False
     space_data.overlay.show_fade_inactive = False
 
-    space_data.overlay.wireframe_threshold = 1.0
+    if bpy.app.version_file <= (5, 4, 16):
+        space_data.overlay.wireframe_threshold = 1.0
 
     if bpy.app.version_file < (4, 1, 5):
         space_data.overlay.show_edges = True
@@ -50,6 +51,8 @@ def set_viewport_defaults(space_data):
 
 def set_scene_defaults(scene):
     scene.display.matcap_ssao_distance = 0.15
+    if bpy.app.version_file > (5, 4, 16):
+        scene.display.wireframe_threshold = 1.0
 
     scene.tool_settings.snap_elements = {'VERTEX'}
     scene.tool_settings.snap_target = 'ACTIVE'

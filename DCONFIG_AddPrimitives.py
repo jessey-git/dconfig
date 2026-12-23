@@ -74,7 +74,7 @@ class DCONFIG_MT_add_primitive_pie(bpy.types.Menu):
 
         col = split.column(align=True)
         col.scale_y = 1.25
-        col.scale_x = 1.1
+        col.scale_x = 1.2
         dc.setup_op(col, "dconfig.add_primitive", 'MESH_UVSPHERE', "Quad 2", prim_type='Quad_Sphere', radius=0.50, levels=2, align=align)
         dc.setup_op(col, "dconfig.add_primitive", 'MESH_UVSPHERE', "Quad 3", prim_type='Quad_Sphere', radius=0.50, levels=3, align=align)
         dc.setup_op(col, "dconfig.add_primitive", 'MESH_UVSPHERE', "Quad 4", prim_type='Quad_Sphere', radius=0.50, levels=4, align=align)
@@ -394,8 +394,12 @@ class DCONFIG_OT_add_primitive(bpy.types.Operator):
             node_input = node_group.nodes.get("Group Input")
 
         mod.node_group = node_group
-        mod[node_input.outputs["Vertices"].identifier] = vertices
-        mod[node_input.outputs["Radius"].identifier] = radius
+        if bpy.app.version < (5, 2, 0):
+            mod[node_input.outputs["Vertices"].identifier] = vertices
+            mod[node_input.outputs["Radius"].identifier] = radius
+        else:
+            getattr(mod.properties.inputs, node_group.interface.items_tree['Vertices'].identifier).value = vertices
+            getattr(mod.properties.inputs, node_group.interface.items_tree['Radius'].identifier).value = radius
 
     def add_geo_cylinder(self, context, radius, depth, vertices, align):
         bm = bmesh.new()
@@ -432,9 +436,14 @@ class DCONFIG_OT_add_primitive(bpy.types.Operator):
             node_input = node_group.nodes.get("Group Input")
 
         mod.node_group = node_group
-        mod[node_input.outputs["Vertices"].identifier] = vertices
-        mod[node_input.outputs["Radius"].identifier] = radius
-        mod[node_input.outputs["Depth"].identifier] = depth
+        if bpy.app.version < (5, 2, 0):
+            mod[node_input.outputs["Vertices"].identifier] = vertices
+            mod[node_input.outputs["Radius"].identifier] = radius
+            mod[node_input.outputs["Depth"].identifier] = depth
+        else:
+            getattr(mod.properties.inputs, node_group.interface.items_tree['Vertices'].identifier).value = vertices
+            getattr(mod.properties.inputs, node_group.interface.items_tree['Radius'].identifier).value = radius
+            getattr(mod.properties.inputs, node_group.interface.items_tree['Depth'].identifier).value = depth
 
     def finalize_node_io(self, node_input, node_output):
         node_output.is_active_output = True
